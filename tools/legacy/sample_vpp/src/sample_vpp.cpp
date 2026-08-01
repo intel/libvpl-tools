@@ -85,7 +85,7 @@ static void vppDefaultInitParams(sInputParams* pParams, sFiltersParam* pDefaultF
 
     pParams->IOPattern   = MFX_IOPATTERN_IN_SYSTEM_MEMORY | MFX_IOPATTERN_OUT_SYSTEM_MEMORY;
     pParams->ImpLib      = MFX_IMPL_HARDWARE;
-    pParams->asyncNum    = 1;
+    pParams->asyncNum    = 4;
     pParams->bPerf       = false;
     pParams->isOutput    = false;
     pParams->ptsCheck    = false;

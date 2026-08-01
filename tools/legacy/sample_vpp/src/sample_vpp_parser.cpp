@@ -309,7 +309,7 @@ void vppPrintHelp(const char* strAppName, const char* strErrorMessage) {
 
     printf(
         "   [-iopattern IN/OUT surface type] -  IN/OUT surface type: sys_to_sys, sys_to_d3d, d3d_to_sys, d3d_to_d3d    (def: sys_to_sys)\n");
-    printf("   [-async n] - maximum number of asynchronious tasks. def: -async 1 \n");
+    printf("   [-async n] - maximum number of asynchronious tasks. def: -async 4 \n");
     printf(
         "   [-perf_opt n m] - n: number of prefetech frames. m : number of passes. In performance mode app preallocates bufer and load first n frames,  def: no performace 1 \n");
     printf("   [-pts_check] - checking of time stampls. Default is OFF \n");
