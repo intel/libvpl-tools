@@ -86,6 +86,7 @@ mfxStatus CVAAPIDeviceX11::Init(mfxHDL hWindow,
 }
 
 void CVAAPIDeviceX11::Close(void) {
+        #if defined(X11_DRI3_SUPPORT)
     MfxLoader::Xcb_Proxy& xcblib = m_X11LibVA.GetXcbX11();
 
     for (const auto& entry : m_pixmap_cache) {
@@ -97,6 +98,7 @@ void CVAAPIDeviceX11::Close(void) {
     if (m_xcbconn) {
         xcblib.xcb_flush(m_xcbconn);
     }
+        #endif
 
     if (m_window) {
         Display* display = VAAPI_GET_X_DISPLAY(m_X11LibVA.GetXDisplay());
