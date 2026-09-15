@@ -1226,6 +1226,14 @@ static void split_cmd(std::string const& cmd, std::vector<std::string>& args) {
         if (i >= cmd.size()) {
             break;
         }
+        // -cfg::enc/-cfg::dec/-cfg::vpp take a string-API config string of the form
+        // "Key=Value:Key=Value...". Since '=' is treated as whitespace above, the value
+        // must be quoted or it will be split into multiple, invalid arguments.
+        if (!args.empty() && cmd[i] != '"' && args.back().rfind("-cfg:", 0) == 0) {
+            PrintError("%s requires a quoted config string, e.g. %s \"Key=Value\"",
+                       args.back().c_str(),
+                       args.back().c_str());
+        }
         found_arg = false;
         while (i < cmd.size()) {
             slash_count = 0;
