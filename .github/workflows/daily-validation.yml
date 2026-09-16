@@ -26,6 +26,7 @@ jobs:
   lint:
     if: true
     uses: ./.github/workflows/lint.yml
+    secrets: inherit
 
   scorecard:
     if: true
