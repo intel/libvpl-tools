@@ -258,9 +258,30 @@ jobs:
       distro_version: ${{ matrix.distro.version }}
       test_ref: ${{ needs.setup-variables.outputs.test_ref }}
 
+  ref-lib-build:
+    if: true
+    needs: setup-variables
+    strategy:
+      fail-fast: true
+      matrix:
+        os:
+          - windows
+          - linux
+    uses: ./.github/workflows/cmake.yml
+    with:
+      os: ${{ matrix.os }}
+      build_type: release
+      artifact_name: ${{ matrix.os }}-ref-lib-build
+      run_tests: false
+      no_artifacts: false
+      repository: ${{ vars.DISP_REPO }}
+      ref: ${{ needs.setup-variables.outputs.last_release_lib_ref }}
+    secrets:
+      token: ${{ secrets.DISP_REPO_TOKEN }}
+
   ref-build:
     if: true
-    needs: [setup-variables, linux-build, windows-build]
+    needs: [setup-variables, ref-lib-build]
     strategy:
       fail-fast: true
       matrix:
@@ -275,7 +296,7 @@ jobs:
       run_tests: false
       no_artifacts: false
       ref: ${{ needs.setup-variables.outputs.last_release_ref }}
-      dependent_artifact: ${{ matrix.os }}-release-build
+      dependent_artifact: ${{ matrix.os }}-ref-lib-build
 
   diff-report:
     if: true

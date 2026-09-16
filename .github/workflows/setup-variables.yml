@@ -8,6 +8,9 @@ on:
       last_release_ref:
         description: "Ref to last release"
         value: ${{ jobs.configure.outputs.last_release_ref }}
+      last_release_lib_ref:
+        description: "Ref to last release of lib repo"
+        value: ${{ jobs.configure.outputs.last_release_lib_ref }}
       test_ref:
         description: "Ref in test repo to be used"
         value: ${{ jobs.configure.outputs.test_ref }}
@@ -26,11 +29,13 @@ jobs:
     runs-on: [self-hosted, linux]
     outputs:
       last_release_ref: ${{ env.last_release_ref }}
+      last_release_lib_ref: ${{ env.last_release_lib_ref }}
       test_ref: ${{ env.test_ref }}
       lib_ref: ${{ env.lib_ref }}
       tools_version: ${{env.tools_version}}
     env:
       last_release_ref: ''
+      last_release_lib_ref: ''
       test_ref: ''
       lib_ref: ''
       tools_version: ''
@@ -149,6 +154,18 @@ jobs:
         run: |
           echo "lib_ref=${{ github.ref_name }}" >> $GITHUB_ENV
 
+      - name: Checkout lib from default
+        if: >
+          steps.check-lib-from-base_ref.outcome != 'success'
+          && steps.check-lib-from-ref_name.outcome != 'success'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.DISP_REPO }}
+          token: ${{ secrets.DISP_REPO_TOKEN }}
+          path: lib
+          fetch-depth: 0
+          ref: main
+
       - name: Use lib from default
         if: >
           steps.check-lib-from-base_ref.outcome != 'success'
@@ -156,10 +173,17 @@ jobs:
         run: |
           echo "lib_ref=main" >> $GITHUB_ENV
 
+      - name: Get ref of last lib release
+        run: |
+          cd lib
+          echo "last_release_lib_ref=$(git describe --abbrev=0 --tags \
+               --match=v*)" >> $GITHUB_ENV
+
       - name: Report
         if: always()
         run: |
           echo "last_release_ref=${{ env.last_release_ref }}"
+          echo "last_release_lib_ref=${{ env.last_release_lib_ref }}"
           echo "test_ref=${{ env.test_ref }}"
           echo "lib_ref=${{ env.lib_ref }}"
 
