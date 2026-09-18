@@ -8,6 +8,14 @@ Intel® Video Processing Library (Intel® VPL) tools provide access to hardware
 accelerated video decode, encode, and frame processing capabilities on Intel®
 GPUs from the command line.
 
+## [Unreleased]
+
+### Added
+
+### Fixed
+- D3D11 device creation moved to main thread in val-surface-sharing
+  test tool to avoid possible race condition
+
 ## [1.6.0] - 2026-06-22
 
 ### Added
@@ -28,7 +36,7 @@ GPUs from the command line.
   timeout in sample_decode and sample_vpp
 - New command-line option in vpl-import-export example to select
   codec for encode (-e) and screen capture (-c) modes
-- New command-line option in vpl-import-export example to set 
+- New command-line option in vpl-import-export example to set
   maximum number of captured frames
 - New strings in vpl-inspect tool to improve readability of output
 - New logging in sample_vpp when FRC or SR filters are enabled

@@ -126,12 +126,17 @@ struct CPUFrame {
     mfxU8 *BGRA;
 };
 
+struct DevCtx;
+
 class CTest {
 public:
+    virtual ~CTest() {}
+
     virtual mfxStatus Init(int tIndex,
                            Options *pOpts,
-                           std::vector<mfxU32> *adapterNumbers = nullptr) = 0;
-    virtual mfxStatus Run()                                               = 0;
+                           std::vector<mfxU32> *adapterNumbers,
+                           DevCtx *pSharedDevCtx) = 0;
+    virtual mfxStatus Run()                       = 0;
 };
 
 #endif // TOOLS_CLI_VAL_SURFACE_SHARING_SRC_DEFS_H_

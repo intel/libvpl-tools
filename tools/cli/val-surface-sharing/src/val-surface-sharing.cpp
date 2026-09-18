@@ -5,14 +5,41 @@
 //==============================================================================
 
 #include <iostream>
+#include <memory>
 #include <thread>
+#include <vector>
 #include "./decode.h"
 #include "./encode.h"
 #include "./util.h"
 #include "./vpp.h"
 
-mfxStatus RunTest(int tIndex, CTest *test, Options *pOpts, const std::string &testType) {
-    mfxStatus sts = test->Init(tIndex, pOpts);
+namespace {
+// Joins every thread on scope exit, including when the spawn loop throws.
+// Destroying a joinable std::thread calls std::terminate(), and no worker may
+// outlive the devices or the per-thread Options that it points at.
+class ThreadJoiner {
+public:
+    explicit ThreadJoiner(std::vector<std::thread> &threads) : m_threads(threads) {}
+    ~ThreadJoiner() {
+        for (auto &t : m_threads) {
+            if (t.joinable())
+                t.join();
+        }
+    }
+    ThreadJoiner(const ThreadJoiner &)            = delete;
+    ThreadJoiner &operator=(const ThreadJoiner &) = delete;
+
+private:
+    std::vector<std::thread> &m_threads;
+};
+} // namespace
+
+mfxStatus RunTest(int tIndex,
+                  CTest *test,
+                  Options *pOpts,
+                  const std::string &testType,
+                  DevCtx *pDevCtx) {
+    mfxStatus sts = test->Init(tIndex, pOpts, nullptr, pDevCtx);
     if (sts == MFX_ERR_NONE) {
         sts = test->Run();
         if (sts != MFX_ERR_NONE) {
@@ -35,9 +62,56 @@ mfxStatus ValSurfaceSharingAPI(Options opts) {
 
         int numAdapters = (int)opts.adapterNumbers.size();
 
-        std::vector<std::thread> threads;
-        std::vector<T *> testInstances;
+        // declaration order fixes teardown order (destructors run in reverse):
+        // join threads -> destroy tests (MFXClose) -> release devices -> free tOpts
         std::vector<Options> tOpts(numAdapters, opts);
+        std::vector<std::unique_ptr<DevCtx>> devices; // owns one device per distinct adapter
+        std::vector<DevCtx *> threadDevice(numAdapters, nullptr); // per-thread view, may alias
+        std::vector<std::unique_ptr<T>> testInstances;
+        std::vector<std::thread> threads;
+        ThreadJoiner joiner(threads);
+
+        // no reallocation during the spawn loop, so a bad_alloc cannot strand a
+        // joinable thread or an unowned test instance
+        testInstances.reserve(numAdapters);
+        threads.reserve(numAdapters);
+
+        // Create every HW device here, on one thread, before any worker starts.
+        // Concurrent D3D11CreateDevice() calls against one adapter raise exceptions
+        // inside the D3D11 runtime, so no worker may create its own. Threads naming
+        // the same adapter share a device; distinct adapters get distinct devices.
+#if defined(_WIN32) || defined(_WIN64)
+        std::vector<mfxU32> deviceAdapter; // adapter number of devices[j]
+
+        for (int i = 0; i < numAdapters; i++) {
+            const mfxU32 adapterNum = opts.adapterNumbers[i];
+
+            for (size_t j = 0; j < deviceAdapter.size(); j++) {
+                if (deviceAdapter[j] == adapterNum) {
+                    threadDevice[i] = devices[j].get();
+                    break;
+                }
+            }
+            if (threadDevice[i])
+                continue;
+
+            mfxHandleType handleType = {};
+            mfxHDL handle            = nullptr;
+
+            std::unique_ptr<DevCtx> devCtx(new DevCtx);
+            sts = devCtx->InitDevice(adapterNum, &handleType, &handle);
+            if (sts != MFX_ERR_NONE || !handle) {
+                printf("ERROR: could not init HW device for adapter number %d\n", adapterNum);
+                return (sts == MFX_ERR_NONE) ? MFX_ERR_DEVICE_FAILED : sts;
+            }
+
+            threadDevice[i] = devCtx.get();
+            devices.push_back(std::move(devCtx));
+            deviceAdapter.push_back(adapterNum);
+        }
+
+        printf("\nCreated %d HW device(s) for %d threads\n", (int)devices.size(), numAdapters);
+#endif
 
         printf("\nCreate %d threads for the processing\n", numAdapters);
         for (int i = 0; i < numAdapters; i++) {
@@ -49,9 +123,14 @@ mfxStatus ValSurfaceSharingAPI(Options opts) {
                    opts.adapterNumbers[i],
                    tOpts[i].outfileName.c_str());
 
-            T *test = new T();
-            threads.push_back(std::thread(RunTest, i, test, &tOpts[i], typeid(T).name()));
-            testInstances.push_back(test);
+            // own the instance before spawning, so a throwing thread ctor cannot leak it
+            testInstances.push_back(std::unique_ptr<T>(new T()));
+            threads.emplace_back(RunTest,
+                                 i,
+                                 testInstances.back().get(),
+                                 &tOpts[i],
+                                 typeid(T).name(),
+                                 threadDevice[i]);
         }
         printf("\n");
 
@@ -59,14 +138,11 @@ mfxStatus ValSurfaceSharingAPI(Options opts) {
             t.join();
         }
 
-        for (auto &ti : testInstances) {
-            delete ti;
-        }
+        testInstances.clear(); // MFXClose before the devices are released
     }
     else {
-        T *test = new T;
-        sts     = RunTest(0, test, &opts, typeid(T).name());
-        delete test;
+        T test;
+        sts = RunTest(0, &test, &opts, typeid(T).name(), nullptr);
     }
 
     return sts;

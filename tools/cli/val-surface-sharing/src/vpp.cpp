@@ -14,6 +14,7 @@ CVPPTest::CVPPTest()
           m_loader(nullptr),
           m_session(nullptr),
           m_pDevCtx(nullptr),
+          m_bDevCtxOwned(true),
 #ifdef TOOLS_ENABLE_OPENCL
           m_pOclCtx(nullptr),
 #endif
@@ -33,7 +34,7 @@ CVPPTest::~CVPPTest() {
         MFXUnload(m_loader);
     m_loader = nullptr;
 
-    if (m_pDevCtx)
+    if (m_pDevCtx && m_bDevCtxOwned)
         delete m_pDevCtx;
     m_pDevCtx = nullptr;
 
@@ -144,7 +145,10 @@ mfxStatus CVPPTest::CreateVPLSession() {
     return MFX_ERR_NONE;
 }
 
-mfxStatus CVPPTest::Init(int tIndex, Options *opts, std::vector<mfxU32> *adapterNumbers) {
+mfxStatus CVPPTest::Init(int tIndex,
+                         Options *opts,
+                         std::vector<mfxU32> *adapterNumbers,
+                         DevCtx *pSharedDevCtx) {
     mfxStatus sts = MFX_ERR_NONE;
     m_pOpts       = opts;
     m_tIndex      = tIndex;
@@ -164,12 +168,25 @@ mfxStatus CVPPTest::Init(int tIndex, Options *opts, std::vector<mfxU32> *adapter
     sts = CreateVPLSession();
     VERIFY(MFX_ERR_NONE == sts, "ERROR: CreateVPLSession", sts);
 
-    // create HW device - automatically released when devCtx goes out of scope
     mfxHandleType handleType = {};
     mfxHDL handle            = nullptr;
 
-    m_pDevCtx = new DevCtx;
-    sts       = m_pDevCtx->InitDevice(0, &handleType, &handle);
+    if (pSharedDevCtx) {
+#if defined(_WIN32) || defined(_WIN64)
+        // both threads target the same adapter -- reuse the device the
+        // caller already created instead of racing a second D3D11CreateDevice()
+        // unreachable on non-Windows - pSharedDevCtx will be null by design
+        m_pDevCtx      = pSharedDevCtx;
+        m_bDevCtxOwned = false;
+        handleType     = MFX_HANDLE_D3D11_DEVICE;
+        handle         = (mfxHDL)m_pDevCtx->GetDeviceHandle();
+#endif
+    }
+    else {
+        // create HW device - automatically released when devCtx goes out of scope
+        m_pDevCtx = new DevCtx;
+        sts       = m_pDevCtx->InitDevice(0, &handleType, &handle);
+    }
     VERIFY((MFX_ERR_NONE == sts) && (handle != nullptr), "ERROR: InitDevice", sts);
 
     // pass device handle to runtime

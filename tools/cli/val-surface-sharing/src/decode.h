@@ -22,8 +22,11 @@ public:
     CDecodeTest(const CDecodeTest &)            = delete;
     CDecodeTest &operator=(const CDecodeTest &) = delete;
 
-    mfxStatus Init(int tIndex, Options *opts, std::vector<mfxU32> *adapterNumbers = nullptr);
-    mfxStatus Run();
+    mfxStatus Init(int tIndex,
+                   Options *opts,
+                   std::vector<mfxU32> *adapterNumbers,
+                   DevCtx *pSharedDevCtx) override;
+    mfxStatus Run() override;
 
 private:
     int m_tIndex;
@@ -31,6 +34,7 @@ private:
     mfxSession m_session;
 
     DevCtx *m_pDevCtx;
+    bool m_bDevCtxOwned;
 #ifdef TOOLS_ENABLE_OPENCL
     OpenCLCtx *m_pOclCtx;
 #endif

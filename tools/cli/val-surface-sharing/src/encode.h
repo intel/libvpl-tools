@@ -26,7 +26,8 @@ public:
 
     mfxStatus Init(int tIndex,
                    Options *opts,
-                   std::vector<mfxU32> *adapterNumbers = nullptr) override;
+                   std::vector<mfxU32> *adapterNumbers,
+                   DevCtx *pSharedDevCtx) override;
     mfxStatus Run() override;
 
 private:
@@ -35,6 +36,7 @@ private:
     mfxSession m_session;
 
     DevCtx *m_pDevCtx;
+    bool m_bDevCtxOwned;
 #ifdef TOOLS_ENABLE_OPENCL
     OpenCLCtx *m_pOclCtx;
 #endif
