@@ -155,7 +155,7 @@ struct RenderCtxVAAPI {
 #endif
     }
 
-    mfxStatus RenderInit(DevCtx *devCtx, mfxU32 width, mfxU32 height, std::string infileName);
+    mfxStatus RenderInit(DevCtx *devCtx, mfxU32 width, mfxU32 height, const std::string &infileName);
     mfxStatus RenderFrame(mfxHDL extSurface);
 
     void ProcessMessages() {}

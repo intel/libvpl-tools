@@ -874,7 +874,7 @@ void CParametersDumper::SerializeVideoParamStruct(std::ostream& sstr,
     SERIALIZE_INFO(prefix, reserved2);
 }
 
-mfxStatus CParametersDumper::DumpLibraryConfiguration(std::string fileName,
+mfxStatus CParametersDumper::DumpLibraryConfiguration(const std::string& fileName,
                                                       MFXVideoDECODE* pMfxDec,
                                                       MFXVideoVPP* pMfxVPP,
                                                       MFXVideoENCODE* pMfxEnc,

@@ -62,11 +62,13 @@ int open_first_intel_adapter(int type) {
         if (fd < 0)
             continue;
 
-        if (!get_drm_driver_name(fd, driverName, MFX_DRM_DRIVER_NAME_LEN) &&
-            (msdk_match(driverName, MFX_DRM_INTEL_DRIVER_NAME) ||
-             msdk_match(driverName, MFX_DRM_INTEL_DRIVER_XE_NAME) ||
-             msdk_match(driverName, MFX_DRM_INTEL_DRIVER_MTA_NAME))) {
-            return fd;
+        if (!get_drm_driver_name(fd, driverName, MFX_DRM_DRIVER_NAME_LEN)) {
+            const std::string driverNameStr(driverName);
+            if (msdk_match(driverNameStr, MFX_DRM_INTEL_DRIVER_NAME) ||
+                msdk_match(driverNameStr, MFX_DRM_INTEL_DRIVER_XE_NAME) ||
+                msdk_match(driverNameStr, MFX_DRM_INTEL_DRIVER_MTA_NAME)) {
+                return fd;
+            }
         }
         close(fd);
     }
@@ -116,17 +118,17 @@ int open_intel_adapter(const std::string& devicePath, int type) {
     }
 
     char driverName[MFX_DRM_DRIVER_NAME_LEN + 1] = {};
-    if (!get_drm_driver_name(fd, driverName, MFX_DRM_DRIVER_NAME_LEN) &&
-        (msdk_match(driverName, MFX_DRM_INTEL_DRIVER_NAME) ||
-         msdk_match(driverName, MFX_DRM_INTEL_DRIVER_XE_NAME) ||
-         msdk_match(driverName, MFX_DRM_INTEL_DRIVER_MTA_NAME))) {
-        return fd;
+    if (!get_drm_driver_name(fd, driverName, MFX_DRM_DRIVER_NAME_LEN)) {
+        const std::string driverNameStr(driverName);
+        if (msdk_match(driverNameStr, MFX_DRM_INTEL_DRIVER_NAME) ||
+            msdk_match(driverNameStr, MFX_DRM_INTEL_DRIVER_XE_NAME) ||
+            msdk_match(driverNameStr, MFX_DRM_INTEL_DRIVER_MTA_NAME)) {
+            return fd;
+        }
     }
-    else {
-        close(fd);
-        printf("Specified device is not Intel one\n");
-        return -1;
-    }
+    close(fd);
+    printf("Specified device is not Intel one\n");
+    return -1;
 }
 
 DRMLibVA::DRMLibVA(const std::string& devicePath, int type) : CLibVA(type), m_fd(-1) {

@@ -397,7 +397,7 @@ mfxU16 GetPicStruct(mfxI8 picStruct) {
 
 } // mfxU16 GetPicStruct( mfxI8 picStruct )
 
-mfxU32 Str2FourCC(char* strInput) {
+mfxU32 Str2FourCC(const std::string& strInput) {
     mfxU32 fourcc = 0; //default
 
     if (msdk_match_i(strInput, "yv12")) {
@@ -486,9 +486,9 @@ mfxU32 Str2FourCC(char* strInput) {
 
     return fourcc;
 
-} // mfxU32 Str2FourCC( char* strInput )
+} // mfxU32 Str2FourCC( const std::string& strInput )
 
-eROIMode Str2ROIMode(char* strInput) {
+eROIMode Str2ROIMode(const std::string& strInput) {
     eROIMode mode;
 
     if (msdk_match(strInput, "var_to_fix")) {
@@ -506,9 +506,9 @@ eROIMode Str2ROIMode(char* strInput) {
 
     return mode;
 
-} // eROIMode Str2ROIMode( char* strInput )
+} // eROIMode Str2ROIMode( const std::string& strInput )
 
-static mfxU16 Str2IOpattern(char* strInput) {
+static mfxU16 Str2IOpattern(const std::string& strInput) {
     mfxU16 IOPattern = 0;
 
     if (msdk_match(strInput, "d3d_to_d3d")) {
@@ -525,7 +525,7 @@ static mfxU16 Str2IOpattern(char* strInput) {
     }
     return IOPattern;
 
-} // static mfxU16 Str2IOpattern( char* strInput )
+} // static mfxU16 Str2IOpattern( const std::string& strInput )
 
 #ifdef ENABLE_MCTF
 // returns a pointer to start of argument with a number argn;
@@ -2120,7 +2120,7 @@ static inline std::string& trim(std::string& s) {
     return ltrim(rtrim(s));
 }
 
-void getPair(std::string line, std::string& key, std::string& value) {
+void getPair(const std::string& line, std::string& key, std::string& value) {
     std::istringstream iss(line);
     getline(iss, key, '=');
     getline(iss, value, '=');

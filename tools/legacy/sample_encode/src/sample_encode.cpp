@@ -1805,7 +1805,7 @@ mfxStatus ParseInputString(char* strInput[], mfxU32 nArgNum, sInputParams* pPara
         printf("WARNING: BitRateMultiplier(-bm) was updated, new value - %d. \n",
                pParams->nBitRateMultiplier);
 
-        auto recalculate = [mfxU16Limit, pParams](mfxU32& param, std::string paramName) {
+        auto recalculate = [mfxU16Limit, pParams](mfxU32& param, const std::string& paramName) {
             if (param) {
                 if (param > mfxU16Limit) {
                     printf("WARNING: %s (%d) > allow limit (%d). \n",

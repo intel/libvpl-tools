@@ -36,10 +36,12 @@ int open_intel_adapter(const std::string& devicePath) {
     version.name_len                             = MFX_X11_DRIVER_NAME_LEN;
     version.name                                 = driverName;
 
-    if (!ioctl(fd, DRM_IOWR(0, drm_version), &version) &&
-        (msdk_match(driverName, MFX_X11_DRIVER_NAME) ||
-         msdk_match(driverName, MFX_X11_DRIVER_XE_NAME))) {
-        return fd;
+    if (!ioctl(fd, DRM_IOWR(0, drm_version), &version)) {
+        const std::string driverNameStr(driverName);
+        if (msdk_match(driverNameStr, MFX_X11_DRIVER_NAME) ||
+            msdk_match(driverNameStr, MFX_X11_DRIVER_XE_NAME)) {
+            return fd;
+        }
     }
 
     close(fd);

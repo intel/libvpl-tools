@@ -274,19 +274,20 @@ mfxStatus msdk_setrlimit_vmem(mfxU64 size) {
 }
 
 mfxStatus msdk_thread_get_schedtype(const char* str, mfxI32& type) {
-    if (msdk_match(str, "fifo")) {
+    const std::string strStr(str);
+    if (msdk_match(strStr, "fifo")) {
         type = SCHED_FIFO;
     }
-    else if (msdk_match(str, "rr")) {
+    else if (msdk_match(strStr, "rr")) {
         type = SCHED_RR;
     }
-    else if (msdk_match(str, "other")) {
+    else if (msdk_match(strStr, "other")) {
         type = SCHED_OTHER;
     }
-    else if (msdk_match(str, "batch")) {
+    else if (msdk_match(strStr, "batch")) {
         type = SCHED_BATCH;
     }
-    else if (msdk_match(str, "idle")) {
+    else if (msdk_match(strStr, "idle")) {
         type = SCHED_IDLE;
     }
     else {

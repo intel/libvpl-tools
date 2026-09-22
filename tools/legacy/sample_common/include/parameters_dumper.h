@@ -61,7 +61,7 @@ public:
                                           const char* sectionName,
                                           mfxVideoParam& info,
                                           bool shouldUseVPPSection = false);
-    static mfxStatus DumpLibraryConfiguration(std::string fileName,
+    static mfxStatus DumpLibraryConfiguration(const std::string& fileName,
                                               MFXVideoDECODE* pMfxDec,
                                               MFXVideoVPP* pMfxVPP,
                                               MFXVideoENCODE* pMfxEnc,

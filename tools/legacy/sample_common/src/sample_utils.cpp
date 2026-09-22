@@ -1947,7 +1947,7 @@ mfxU16 CalculateDefaultBitrate(mfxU32 nCodecId,
     return (mfxU16)bitrate;
 }
 
-mfxU16 StrToTargetUsage(std::string strInput) {
+mfxU16 StrToTargetUsage(const std::string& strInput) {
     std::map<std::string, decltype(MFX_TARGETUSAGE_1)> tu{
         { "quality", MFX_TARGETUSAGE_1 },  { "veryslow", MFX_TARGETUSAGE_1 },
         { "slower", MFX_TARGETUSAGE_2 },   { "slow", MFX_TARGETUSAGE_3 },
@@ -2474,71 +2474,66 @@ bool IsPluginCodecSupported(mfxU32 codecFormat) {
     return true;
 }
 
-mfxStatus StrFormatToCodecFormatFourCC(char* strInput, mfxU32& codecFormat) {
+mfxStatus StrFormatToCodecFormatFourCC(const std::string& strInput, mfxU32& codecFormat) {
     mfxStatus sts = MFX_ERR_NONE;
     codecFormat   = 0;
 
-    if (strInput == NULL)
-        sts = MFX_ERR_NULL_PTR;
-
-    if (sts == MFX_ERR_NONE) {
-        if (msdk_match(strInput, "mpeg2")) {
-            codecFormat = MFX_CODEC_MPEG2;
-        }
-        else if (msdk_match(strInput, "h264")) {
-            codecFormat = MFX_CODEC_AVC;
-        }
-        else if (msdk_match(strInput, "h265")) {
-            codecFormat = MFX_CODEC_HEVC;
-        }
-        else if (msdk_match(strInput, "vc1")) {
-            codecFormat = MFX_CODEC_VC1;
-        }
-        else if (msdk_match(strInput, "mvc")) {
-            codecFormat = CODEC_MVC;
-        }
-        else if (msdk_match(strInput, "jpeg")) {
-            codecFormat = MFX_CODEC_JPEG;
-        }
-        else if (msdk_match(strInput, "vp8")) {
-            codecFormat = MFX_CODEC_VP8;
-        }
-        else if (msdk_match(strInput, "vp9")) {
-            codecFormat = MFX_CODEC_VP9;
-        }
-        else if (msdk_match(strInput, "av1")) {
-            codecFormat = MFX_CODEC_AV1;
-        }
-        else if (msdk_match(strInput, "vvc")) {
-            codecFormat = MFX_CODEC_VVC;
-        }
-        else if ((msdk_match(strInput, "raw"))) {
-            codecFormat = MFX_CODEC_DUMP;
-        }
-        else if ((msdk_match(strInput, "rgb4_frame"))) {
-            codecFormat = MFX_CODEC_RGB4;
-        }
-        else if ((msdk_match(strInput, "nv12"))) {
-            codecFormat = MFX_CODEC_NV12;
-        }
-        else if ((msdk_match(strInput, "i420"))) {
-            codecFormat = MFX_CODEC_I420;
-        }
-        else if ((msdk_match(strInput, "i422"))) {
-            codecFormat = MFX_CODEC_I422;
-        }
-        else if ((msdk_match(strInput, "p010"))) {
-            codecFormat = MFX_CODEC_P010;
-        }
-        else if ((msdk_match(strInput, "yuy2"))) {
-            codecFormat = MFX_CODEC_YUY2;
-        }
-        else if ((msdk_match(strInput, "y210"))) {
-            codecFormat = MFX_CODEC_Y210;
-        }
-        else
-            sts = MFX_ERR_UNSUPPORTED;
+    if (msdk_match(strInput, "mpeg2")) {
+        codecFormat = MFX_CODEC_MPEG2;
     }
+    else if (msdk_match(strInput, "h264")) {
+        codecFormat = MFX_CODEC_AVC;
+    }
+    else if (msdk_match(strInput, "h265")) {
+        codecFormat = MFX_CODEC_HEVC;
+    }
+    else if (msdk_match(strInput, "vc1")) {
+        codecFormat = MFX_CODEC_VC1;
+    }
+    else if (msdk_match(strInput, "mvc")) {
+        codecFormat = CODEC_MVC;
+    }
+    else if (msdk_match(strInput, "jpeg")) {
+        codecFormat = MFX_CODEC_JPEG;
+    }
+    else if (msdk_match(strInput, "vp8")) {
+        codecFormat = MFX_CODEC_VP8;
+    }
+    else if (msdk_match(strInput, "vp9")) {
+        codecFormat = MFX_CODEC_VP9;
+    }
+    else if (msdk_match(strInput, "av1")) {
+        codecFormat = MFX_CODEC_AV1;
+    }
+    else if (msdk_match(strInput, "vvc")) {
+        codecFormat = MFX_CODEC_VVC;
+    }
+    else if ((msdk_match(strInput, "raw"))) {
+        codecFormat = MFX_CODEC_DUMP;
+    }
+    else if ((msdk_match(strInput, "rgb4_frame"))) {
+        codecFormat = MFX_CODEC_RGB4;
+    }
+    else if ((msdk_match(strInput, "nv12"))) {
+        codecFormat = MFX_CODEC_NV12;
+    }
+    else if ((msdk_match(strInput, "i420"))) {
+        codecFormat = MFX_CODEC_I420;
+    }
+    else if ((msdk_match(strInput, "i422"))) {
+        codecFormat = MFX_CODEC_I422;
+    }
+    else if ((msdk_match(strInput, "p010"))) {
+        codecFormat = MFX_CODEC_P010;
+    }
+    else if ((msdk_match(strInput, "yuy2"))) {
+        codecFormat = MFX_CODEC_YUY2;
+    }
+    else if ((msdk_match(strInput, "y210"))) {
+        codecFormat = MFX_CODEC_Y210;
+    }
+    else
+        sts = MFX_ERR_UNSUPPORTED;
 
     return sts;
 }

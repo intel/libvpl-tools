@@ -6,7 +6,7 @@
 
 #include "./render-frames.h"
 
-mfxStatus RenderCtxVAAPI::RenderInit(DevCtx *devCtx, mfxU32 width, mfxU32 height, std::string infileName) {
+mfxStatus RenderCtxVAAPI::RenderInit(DevCtx *devCtx, mfxU32 width, mfxU32 height, const std::string &infileName) {
 #ifdef TOOLS_ENABLE_X11
     m_devCtx      = devCtx;
     m_pX11Display = m_devCtx->GetX11Display();

@@ -445,15 +445,16 @@ void Wayland::RegistryGlobal(struct wl_registry* registry,
                              uint32_t name,
                              const char* interface,
                              uint32_t version) {
-    if (msdk_match(interface, "wl_compositor"))
+    const std::string interfaceStr(interface);
+    if (msdk_match(interfaceStr, "wl_compositor"))
         m_compositor = static_cast<wl_compositor*>(
             wl_registry_bind(registry, name, &wl_compositor_interface, version));
-    else if (msdk_match(interface, "wl_shell")) {
+    else if (msdk_match(interfaceStr, "wl_shell")) {
         m_shell =
             static_cast<wl_shell*>(wl_registry_bind(registry, name, &wl_shell_interface, version));
     }
 #if defined(WAYLAND_LINUX_XDG_SHELL_SUPPORT)
-    else if (msdk_match(interface, "xdg_wm_base")) {
+    else if (msdk_match(interfaceStr, "xdg_wm_base")) {
         static const struct xdg_wm_base_listener xdg_wm_base_listener = { xdg_wm_base_ping };
         m_xdg_wm_base =
             static_cast<xdg_wm_base*>(wl_registry_bind(registry, name, &xdg_wm_base_interface, 1));
@@ -461,7 +462,7 @@ void Wayland::RegistryGlobal(struct wl_registry* registry,
         xdg_wm_base_add_listener(m_xdg_wm_base, &xdg_wm_base_listener, this);
     }
 #endif
-    else if (msdk_match(interface, "wl_drm")) {
+    else if (msdk_match(interfaceStr, "wl_drm")) {
         static const struct wl_drm_listener drm_listener = { drm_handle_device,
                                                              drm_handle_format,
                                                              drm_handle_authenticated,
@@ -470,7 +471,7 @@ void Wayland::RegistryGlobal(struct wl_registry* registry,
         wl_drm_add_listener(m_drm, &drm_listener, this);
     }
 #if defined(WAYLAND_LINUX_DMABUF_SUPPORT)
-    else if (msdk_match(interface, "zwp_linux_dmabuf_v1")) {
+    else if (msdk_match(interfaceStr, "zwp_linux_dmabuf_v1")) {
         static const struct zwp_linux_dmabuf_v1_listener dmabuf_listener = { dmabuf_format,
                                                                              dmabuf_modifier };
         m_dmabuf = static_cast<zwp_linux_dmabuf_v1*>(

@@ -975,6 +975,7 @@ mfxStatus CmdProcessor::ParseCmdLine(int argc, char* argv[]) {
             ++argv;
             if (!argv[0]) {
                 printf("error: no argument given for '-par' option\n");
+                return MFX_ERR_UNSUPPORTED;
             }
             parameter_file_name = std::string(argv[0]);
         }
@@ -983,6 +984,7 @@ mfxStatus CmdProcessor::ParseCmdLine(int argc, char* argv[]) {
             ++argv;
             if (!argv[0]) {
                 printf("error: no argument given for '-surface_wait_interval'\n");
+                return MFX_ERR_UNSUPPORTED;
             }
             if (MFX_ERR_NONE != msdk_opt_read(argv[0], m_surface_wait_interval)) {
                 printf("error: -surface_wait_interval \"%s\" is invalid", argv[0]);
@@ -994,6 +996,7 @@ mfxStatus CmdProcessor::ParseCmdLine(int argc, char* argv[]) {
             ++argv;
             if (!argv[0]) {
                 printf("error: no argument given for '-timeout' option\n");
+                return MFX_ERR_UNSUPPORTED;
             }
             if (MFX_ERR_NONE != msdk_opt_read(argv[0], m_nTimeout)) {
                 printf("error: -timeout \"%s\" is invalid", argv[0]);
@@ -1022,6 +1025,7 @@ mfxStatus CmdProcessor::ParseCmdLine(int argc, char* argv[]) {
             ++argv;
             if (!argv[0]) {
                 printf("error: no argument given for '-p' option\n");
+                return MFX_ERR_UNSUPPORTED;
             }
             performance_file_name = std::string(argv[0]);
         }
@@ -1034,6 +1038,7 @@ mfxStatus CmdProcessor::ParseCmdLine(int argc, char* argv[]) {
             ++argv;
             if (!argv[0]) {
                 printf("error: no argument given for 'stat' option\n");
+                return MFX_ERR_UNSUPPORTED;
             }
             if (MFX_ERR_NONE != msdk_opt_read(argv[0], statisticsWindowSize)) {
                 printf("error: stat \"%s\" is invalid", argv[0]);
@@ -1049,6 +1054,7 @@ mfxStatus CmdProcessor::ParseCmdLine(int argc, char* argv[]) {
             ++argv;
             if (!argv[0]) {
                 printf("error: no argument given for 'stat-log' option\n");
+                return MFX_ERR_UNSUPPORTED;
             }
             MSDK_FOPEN(statisticsLogFile, argv[0], "w");
             if (NULL == statisticsLogFile) {
@@ -1065,6 +1071,7 @@ mfxStatus CmdProcessor::ParseCmdLine(int argc, char* argv[]) {
             ++argv;
             if (!argv[0]) {
                 printf("error: no argument given for 'stat-dump' option\n");
+                return MFX_ERR_UNSUPPORTED;
             }
             DumpLogFileName = argv[0];
         }
@@ -3316,10 +3323,11 @@ mfxStatus CmdProcessor::ParseOption__set(char* strCodecType, char* strPluginGuid
     sPluginParams pluginParams;
 
     //Parse codec type - decoder or encoder
-    if (msdk_match(strCodecType, std::string("-i::") + std::string(strCodecType))) {
+    const std::string strCodecTypeStr(strCodecType);
+    if (msdk_match(strCodecTypeStr, std::string("-i::") + std::string(strCodecType))) {
         type = MSDK_VDECODE;
     }
-    else if (msdk_match(strCodecType, std::string("-o::") + std::string(strCodecType))) {
+    else if (msdk_match(strCodecTypeStr, std::string("-o::") + std::string(strCodecType))) {
         type = MSDK_VENCODE;
     }
     else {
@@ -3579,7 +3587,7 @@ mfxStatus CmdProcessor::VerifyAndCorrectInputParams(TranscodingSample::sInputPar
         printf("WARNING: BitRateMultiplier(-bm) was updated, new value: %d. \n",
                (int)InputParams.nBitRateMultiplier);
 
-        auto recalculate = [mfxU16Limit, InputParams](mfxU32& param, std::string paramName) {
+        auto recalculate = [mfxU16Limit, InputParams](mfxU32& param, const std::string& paramName) {
             if (param) {
                 if (param > mfxU16Limit) {
                     printf("WARNING: %s (%d) > allow limit (%d). \n",

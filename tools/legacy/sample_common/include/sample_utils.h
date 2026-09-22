@@ -143,7 +143,7 @@ inline size_t find_nth(const std::string& str, size_t pos, const std::string& ne
         found_pos = str.find(needle, found_pos + 1);
     return found_pos;
 }
-inline mfxU16 StringToFrameType(std::string str) {
+inline mfxU16 StringToFrameType(const std::string& str) {
     if ("IDR_REF" == str)
         return MFX_FRAMETYPE_I | MFX_FRAMETYPE_IDR | MFX_FRAMETYPE_REF;
     else if ("I_REF" == str)
@@ -273,7 +273,7 @@ bool IsPluginCodecSupported(mfxU32 codecFormat);
 // class is used as custom exception
 class mfxError : public std::runtime_error {
 public:
-    mfxError(mfxStatus status = MFX_ERR_UNKNOWN, std::string msg = "")
+    mfxError(mfxStatus status = MFX_ERR_UNKNOWN, const std::string& msg = "")
             : runtime_error(msg),
               m_Status(status) {}
 
@@ -1213,7 +1213,7 @@ mfxU16 CalculateDefaultBitrate(mfxU32 nCodecId,
 
 //serialization fnc set
 std::string CodecIdToStr(mfxU32 nFourCC);
-mfxU16 StrToTargetUsage(std::string strInput);
+mfxU16 StrToTargetUsage(const std::string& strInput);
 const char* TargetUsageToStr(mfxU16 tu);
 const char* ColorFormatToStr(mfxU32 format);
 
@@ -1405,7 +1405,7 @@ inline mfxStatus msdk_opt_read(const std::string& string, T& value) {
     return msdk_opt_read(string.c_str(), value);
 }
 
-mfxStatus StrFormatToCodecFormatFourCC(char* strInput, mfxU32& codecFormat);
+mfxStatus StrFormatToCodecFormatFourCC(const std::string& strInput, mfxU32& codecFormat);
 const char* StatusToString(mfxStatus sts);
 mfxI32 getMonitorType(char* str);
 

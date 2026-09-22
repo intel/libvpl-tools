@@ -418,10 +418,11 @@ mfxStatus ParseInputString(char* strInput[], mfxU32 nArgNum, sInputParams* pPara
                 return MFX_ERR_UNSUPPORTED;
             }
 
-            if (msdk_match(diMode, "bob")) {
+            const std::string diModeStr(diMode);
+            if (msdk_match(diModeStr, "bob")) {
                 pParams->eDeinterlace = MFX_DEINTERLACING_BOB;
             }
-            else if (msdk_match(diMode, "adi")) {
+            else if (msdk_match(diModeStr, "adi")) {
                 pParams->eDeinterlace = MFX_DEINTERLACING_ADVANCED;
             }
             else {
@@ -439,10 +440,11 @@ mfxStatus ParseInputString(char* strInput[], mfxU32 nArgNum, sInputParams* pPara
                 PrintHelp(strInput[0], "mode type is not set");
                 return MFX_ERR_UNSUPPORTED;
             }
-            if (msdk_match(diMode, "lowpower")) {
+            const std::string diModeStr(diMode);
+            if (msdk_match(diModeStr, "lowpower")) {
                 pParams->ScalingMode = MFX_SCALING_MODE_LOWPOWER;
             }
-            else if (msdk_match(diMode, "quality")) {
+            else if (msdk_match(diModeStr, "quality")) {
                 pParams->ScalingMode = MFX_SCALING_MODE_QUALITY;
             }
             else {
@@ -641,10 +643,11 @@ mfxStatus ParseInputString(char* strInput[], mfxU32 nArgNum, sInputParams* pPara
                 PrintHelp(strInput[0], "dec_postproc value is not set");
                 return MFX_ERR_UNSUPPORTED;
             }
-            if (msdk_match(postProcMode, "auto")) {
+            const std::string postProcModeStr(postProcMode);
+            if (msdk_match(postProcModeStr, "auto")) {
                 pParams->nDecoderPostProcessing = MODE_DECODER_POSTPROC_AUTO;
             }
-            else if (msdk_match(postProcMode, "force")) {
+            else if (msdk_match(postProcModeStr, "force")) {
                 pParams->nDecoderPostProcessing = MODE_DECODER_POSTPROC_FORCE;
             }
             else {
