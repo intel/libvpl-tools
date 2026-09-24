@@ -145,22 +145,10 @@ bool Wayland::CreateSurface() {
 }
 
 void Wayland::FreeSurface() {
-    if (NULL != m_shell_surface) {
-        wl_shell_surface_destroy(m_shell_surface);
-        m_shell_surface = NULL;
-    }
     if (NULL != m_surface) {
-        while (!m_buffers_list.empty()) {
-            wl_surface_attach(m_surface, NULL, 0, 0);
-            wl_surface_commit(m_surface);
-            if (wl_display_dispatch_queue(m_display, m_event_queue) < 1) {
-                DestroyBufferList();
-                break;
-            }
-        }
-
-        wl_surface_destroy(m_surface);
-        m_surface = NULL;
+        wl_surface_attach(m_surface, NULL, 0, 0);
+        wl_surface_commit(m_surface);
+        WaitForBufferReleases(50);
     }
 #if defined(WAYLAND_LINUX_XDG_SHELL_SUPPORT)
     if (NULL != m_xdg_toplevel) {
@@ -172,6 +160,20 @@ void Wayland::FreeSurface() {
         m_xdg_surface = NULL;
     }
 #endif
+    if (NULL != m_shell_surface) {
+        wl_shell_surface_destroy(m_shell_surface);
+        m_shell_surface = NULL;
+    }
+    if (NULL != m_surface) {
+        wl_surface_destroy(m_surface);
+        m_surface = NULL;
+        /* Surface destruction drops weston's refs on still-attached buffers,
+          triggering wl_buffer.release for anything the unmap path missed. */
+        WaitForBufferReleases(50);
+    }
+    if (!m_buffers_list.empty()) {
+        DestroyBufferList();
+    }
 #if defined(WAYLAND_LINUX_DMABUF_SUPPORT)
     if (NULL != m_dmabuf) {
         zwp_linux_dmabuf_v1_destroy(m_dmabuf);
@@ -189,6 +191,10 @@ void Wayland::Sync() {
         wl_display_flush(m_display);
 
         ret = poll(&m_poll, 1, -1);
+        if (ret > 0 && (m_poll.revents & (POLLERR | POLLHUP | POLLNVAL))) {
+            wl_display_cancel_read(m_display);
+            return;
+        }
         if (ret < 0)
             wl_display_cancel_read(m_display);
         else
@@ -539,6 +545,35 @@ void Wayland::DestroyBufferList() {
         m_buffer->pInSurface = NULL;
         m_buffers_list.pop_front();
         delete m_buffer;
+    }
+}
+
+void Wayland::WaitForBufferReleases(int timeout_ms) {
+    if (m_display == NULL || m_event_queue == NULL)
+        return;
+
+    const int poll_interval_ms = 5;
+    int remaining              = timeout_ms;
+    int ret;
+
+    while (!m_buffers_list.empty() && remaining > 0) {
+        wl_display_dispatch_queue_pending(m_display, m_event_queue);
+        if (m_buffers_list.empty())
+            break;
+
+        while (wl_display_prepare_read_queue(m_display, m_event_queue) < 0)
+            wl_display_dispatch_queue_pending(m_display, m_event_queue);
+
+        wl_display_flush(m_display);
+
+        ret = poll(&m_poll, 1, poll_interval_ms);
+        if (ret > 0 && (m_poll.revents & POLLIN))
+            wl_display_read_events(m_display);
+        else
+            wl_display_cancel_read(m_display);
+
+        wl_display_dispatch_queue_pending(m_display, m_event_queue);
+        remaining -= poll_interval_ms;
     }
 }
 

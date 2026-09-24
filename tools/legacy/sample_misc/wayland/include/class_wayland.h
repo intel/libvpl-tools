@@ -142,6 +142,7 @@ public:
     void AddBufferToList(wld_buffer* buffer);
     void RemoveBufferFromList(struct wl_buffer* buffer);
     void DestroyBufferList();
+    void WaitForBufferReleases(int timeout_ms);
 
 private:
     //no copies allowed
