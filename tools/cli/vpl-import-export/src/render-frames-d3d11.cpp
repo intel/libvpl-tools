@@ -24,7 +24,7 @@ static LRESULT CALLBACK WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARA
     return DefWindowProc(hWnd, message, wParam, lParam);
 }
 
-mfxStatus RenderCtxD3D11::RenderInit(DevCtx *devCtx, mfxU32 width, mfxU32 height, std::string infileName) {
+mfxStatus RenderCtxD3D11::RenderInit(DevCtx *devCtx, mfxU32 width, mfxU32 height, const std::string &infileName) {
     mfxStatus sts = MFX_ERR_NONE;
 
     m_devCtx       = devCtx;

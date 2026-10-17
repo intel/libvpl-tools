@@ -99,7 +99,7 @@ struct OpenCLCtxD3D11 {
     __inline mfxStatus AquireOCLSharedSurface(cl_mem surface) {}
 
     // initialize OpenCL processing
-    mfxStatus OpenCLInit(mfxHandleType handleType, mfxHDL handle, mfxU32 width, mfxU32 height, std::string oclFileName);
+    mfxStatus OpenCLInit(mfxHandleType handleType, mfxHDL handle, mfxU32 width, mfxU32 height, const std::string &oclFileName);
 
     // process surface with kernels read during OpenCLInit
     cl_int OpenCLProcessSurface(cl_mem clBufInY, cl_mem clBufInUV, cl_mem clBufOutY, cl_mem clBufOutUV);
@@ -135,7 +135,7 @@ struct OpenCLCtxD3D11 {
 
 private:
     // initialization
-    int ReadProgramFile(const std::string oclFileName, std::string &oclProgStr);
+    int ReadProgramFile(const std::string &oclFileName, std::string &oclProgStr);
     cl_int InitPlatform();
     cl_int InitSurfaceSharingExtension();
     cl_int InitDevice();

@@ -148,11 +148,11 @@ struct OpenCLCtxD3D11 {
     mfxStatus WriteRawFrame_BGRA(mfxSurfaceOpenCLImg2D *pImg2D, std::ofstream &f);
 
 private:
-    int readFile(const std::string oclFileName, std::string &oclProgStr);
+    int readFile(const std::string &oclFileName, std::string &oclProgStr);
     cl_int InitPlatform();
     cl_int InitSurfaceSharingExtension();
     cl_int InitDevice();
-    mfxStatus InitKernels(std::string oclFileName);
+    mfxStatus InitKernels(const std::string &oclFileName);
     cl_int BuildKernels();
     size_t chooseLocalSize(size_t globalSize, size_t preferred);
     bool EnqueueAcquireSurfaces(cl_mem *surfaces, int nSurfaces);

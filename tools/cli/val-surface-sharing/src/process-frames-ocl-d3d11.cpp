@@ -9,7 +9,7 @@
 
 // following is from MSDK samples (sample_plugin_opencl) - see opencl_filter_dx11.cpp
 
-int OpenCLCtxD3D11::readFile(const std::string oclFileName, std::string &oclProgStr) {
+int OpenCLCtxD3D11::readFile(const std::string &oclFileName, std::string &oclProgStr) {
     std::ifstream input(oclFileName.c_str(), std::ios::in | std::ios::binary);
     if (!input)
         return -1;
@@ -351,7 +351,7 @@ cl_int OpenCLCtxD3D11::InitDevice() {
     return error;
 }
 
-mfxStatus OpenCLCtxD3D11::InitKernels(std::string oclFileName) {
+mfxStatus OpenCLCtxD3D11::InitKernels(const std::string &oclFileName) {
     mfxStatus sts = MFX_ERR_NONE;
     std::string oclProgStr;
 

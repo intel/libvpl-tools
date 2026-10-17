@@ -10,7 +10,7 @@
 // see original reference in MediaSDK samples
 // github.com/Intel-Media-SDK/MediaSDK/blob/master/samples/sample_plugins/rotate_opencl/src/opencl_filter_dx11.cpp
 
-int OpenCLCtxD3D11::ReadProgramFile(const std::string oclFileName, std::string &oclProgStr) {
+int OpenCLCtxD3D11::ReadProgramFile(const std::string &oclFileName, std::string &oclProgStr) {
     std::ifstream input(oclFileName.c_str(), std::ios::in | std::ios::binary);
     if (!input)
         return -1;
@@ -169,7 +169,7 @@ size_t OpenCLCtxD3D11::ChooseLocalSize(size_t globalSize, size_t preferred) {
     return ret >> 1;
 }
 
-mfxStatus OpenCLCtxD3D11::OpenCLInit(mfxHandleType handleType, mfxHDL handle, mfxU32 width, mfxU32 height, std::string oclFileName) {
+mfxStatus OpenCLCtxD3D11::OpenCLInit(mfxHandleType handleType, mfxHDL handle, mfxU32 width, mfxU32 height, const std::string &oclFileName) {
     if (handleType != MFX_HANDLE_D3D11_DEVICE)
         return MFX_ERR_INVALID_HANDLE;
 
@@ -194,8 +194,6 @@ mfxStatus OpenCLCtxD3D11::OpenCLInit(mfxHandleType handleType, mfxHDL handle, mf
 
     cl_int error = CL_SUCCESS;
 
-    if (!device)
-        return MFX_ERR_DEVICE_FAILED;
     m_pDevice = device;
 
     error = InitPlatform();
