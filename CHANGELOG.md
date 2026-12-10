@@ -8,13 +8,18 @@ Intel® Video Processing Library (Intel® VPL) tools provide access to hardware
 accelerated video decode, encode, and frame processing capabilities on Intel®
 GPUs from the command line.
 
-## [Unreleased]
+## [1.7.0] - 2026-12-16
 
-### Added
+### Changed
+- Default value of "-async" from 1 to 4 in sample_vpp,
+  to match the default value in other sample_* tools
 
 ### Fixed
 - D3D11 device creation moved to main thread in val-surface-sharing
   test tool to avoid possible race condition
+- Potential hang in FreeSurface in sample_* tools on Weston 14
+- Parsing of unquoted "-cfg" options in par files
+- Build errors with X11 when X11_DRI3_SUPPORT is not defined
 
 ## [1.6.0] - 2026-06-22
 
@@ -104,7 +109,8 @@ GPUs from the command line.
   (https://github.com/intel/libvpl)
 
 
-[Unreleased]: https://github.com/intel/libvpl-tools/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/intel/libvpl-tools/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/intel/libvpl-tools/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/intel/libvpl-tools/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/intel/libvpl-tools/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/intel/libvpl-tools/compare/v1.3.0...v1.4.0
